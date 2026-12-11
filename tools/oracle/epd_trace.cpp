@@ -1,0 +1,108 @@
+// Runs a fixed scenario through the C++ UC8279 X4 Pro driver with a recording bus and prints the
+// bus traffic. The Rust driver must produce the same trace (crates/papyrust-epd/tests/trace.rs).
+#include <cstdio>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "Uc8279X4ProDriver.h"
+
+using namespace papyrix::eink;
+
+namespace {
+
+class TraceBus : public Uc8279Bus {
+ public:
+  explicit TraceBus(int failAt) : failAt_(failAt) {}
+  void reset(uint16_t extraSettleMs) override { std::printf("reset %u\n", extraSettleMs); }
+  void command(uint8_t command) override { std::printf("cmd %02x\n", command); }
+  void data(uint8_t value) override { std::printf("data %02x\n", value); }
+  void data(const uint8_t* values, size_t size) override {
+    std::printf("data");
+    for (size_t i = 0; i < size; ++i) std::printf(" %02x", values[i]);
+    std::printf("\n");
+  }
+  void commandData(uint8_t command, const uint8_t* values, size_t size) override {
+    std::printf("cmddata %02x:", command);
+    for (size_t i = 0; i < size; ++i) std::printf(" %02x", values[i]);
+    std::printf("\n");
+  }
+  void beginData(uint8_t command) override {
+    streamCommand_ = command;
+    streamLength_ = 0;
+    streamHash_ = 2166136261u;
+  }
+  void write(const uint8_t* values, size_t size) override {
+    for (size_t i = 0; i < size; ++i) streamHash_ = (streamHash_ ^ values[i]) * 16777619u;
+    streamLength_ += size;
+  }
+  void endData() override {
+    std::printf("stream %02x len=%zu fnv=%08x\n", streamCommand_, streamLength_, streamHash_);
+  }
+  bool waitBusy(const char* operation, bool requireAssertion) override {
+    const bool ok = next();
+    std::printf("waitbusy %s req=%d -> %d\n", operation, requireAssertion ? 1 : 0, ok ? 1 : 0);
+    return ok;
+  }
+  bool waitReady(const char* operation) override {
+    const bool ok = next();
+    std::printf("waitready %s -> %d\n", operation, ok ? 1 : 0);
+    return ok;
+  }
+
+ private:
+  bool next() { return ++waits_ != failAt_; }
+  int failAt_;
+  int waits_ = 0;
+  uint8_t streamCommand_ = 0;
+  size_t streamLength_ = 0;
+  uint32_t streamHash_ = 0;
+};
+
+std::vector<uint8_t> frame(uint32_t seed) {
+  std::vector<uint8_t> data(Uc8279X4ProDriver::BUFFER_SIZE);
+  uint32_t state = seed * 2654435761u + 1;
+  for (auto& byte : data) {
+    state = state * 1664525u + 1013904223u;
+    byte = static_cast<uint8_t>(state >> 24);
+  }
+  return data;
+}
+
+void step(const char* name, bool result) { std::printf("# %s -> %d\n", name, result ? 1 : 0); }
+
+void scenario(const char* title, uint8_t lutVersion, bool programPll, int failAt) {
+  std::printf("## %s lut=%02x pll=%d fail_at=%d\n", title, lutVersion, programPll ? 1 : 0, failAt);
+  Uc8279X4ProDriver driver;
+  TraceBus bus(failAt);
+  const auto a = frame(1), b = frame(2), c = frame(3), lsb = frame(4), msb = frame(5);
+  step("begin", driver.begin(bus, lutVersion, programPll));
+  std::printf("# grayscale %d\n", driver.supportsGrayscale() ? 1 : 0);
+  step("display a fast (first)", driver.display(bus, a.data(), Uc8279X4RefreshMode::Fast, false));
+  step("display b fast", driver.display(bus, b.data(), Uc8279X4RefreshMode::Fast, false));
+  step("display c half off", driver.display(bus, c.data(), Uc8279X4RefreshMode::Half, true));
+  step("display a full", driver.display(bus, a.data(), Uc8279X4RefreshMode::Full, false));
+  step("gray msb before lsb", driver.copyGrayscaleMsb(bus, msb.data()));
+  step("gray lsb", driver.copyGrayscaleLsb(bus, lsb.data()));
+  step("gray msb", driver.copyGrayscaleMsb(bus, msb.data()));
+  step("gray display", driver.displayGray(bus, false));
+  step("gray cleanup", driver.cleanupGrayscale(bus, a.data()));
+  step("display b fast after gray", driver.display(bus, b.data(), Uc8279X4RefreshMode::Fast, true));
+  driver.requestResync();
+  step("display c fast after resync", driver.display(bus, c.data(), Uc8279X4RefreshMode::Fast, false));
+  step("gray lsb 2", driver.copyGrayscaleLsb(bus, lsb.data()));
+  step("gray cleanup without display", driver.cleanupGrayscale(bus, c.data()));
+  step("display a fast", driver.display(bus, a.data(), Uc8279X4RefreshMode::Fast, false));
+  step("deep sleep", driver.deepSleep(bus));
+  step("display b fast after sleep", driver.display(bus, b.data(), Uc8279X4RefreshMode::Fast, false));
+}
+
+}  // namespace
+
+int main() {
+  scenario("pro-68", 0x68, true, 0);
+  scenario("pro-02", 0x02, true, 0);
+  scenario("no-gray", 0x01, false, 0);
+  for (int failAt = 1; failAt <= 24; ++failAt) scenario("fault", 0x68, true, failAt);
+  return 0;
+}
