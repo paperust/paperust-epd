@@ -104,6 +104,41 @@ void scenario(const char* title, uint8_t lutVersion, bool programPll, int failAt
   steps<Uc8279X4ProDriver, Uc8279X4RefreshMode>(driver, bus);
 }
 
+// The order of ReaderState::renderPage with text anti-aliasing: the black-and-white frame (a page
+// with pictures in two fast steps, the pictures blanked first), the two grayscale planes, the
+// grayscale refresh, and the black-and-white frame again as the new baseline. The renderer
+// ignores the results, so every step runs. Mirrors paperust_epd::gray::show_gray_frame.
+template <typename Driver, typename Mode>
+bool grayFrame(Driver& driver, TraceBus& bus, const std::vector<uint8_t>& bw, const std::vector<uint8_t>* blanked,
+               const std::vector<uint8_t>& lsb, const std::vector<uint8_t>& msb, Mode mode, bool turnOff) {
+  bool ok;
+  if (blanked) {
+    const bool first = driver.display(bus, blanked->data(), Mode::Fast, turnOff);
+    ok = driver.display(bus, bw.data(), Mode::Fast, turnOff) && first;
+  } else {
+    ok = driver.display(bus, bw.data(), mode, turnOff);
+  }
+  ok &= driver.copyGrayscaleLsb(bus, lsb.data());
+  ok &= driver.copyGrayscaleMsb(bus, msb.data());
+  ok &= driver.displayGray(bus, turnOff);
+  ok &= driver.cleanupGrayscale(bus, bw.data());
+  return ok;
+}
+
+void readerGrayScenario(int failAt) {
+  std::printf("## reader-gray fail_at=%d\n", failAt);
+  Uc8279X4ProDriver driver;
+  TraceBus bus(failAt);
+  step("begin", driver.begin(bus, 0x68, true));
+  const auto page1 = frame(6), page2 = frame(7), blanked = frame(8), lsb = frame(9), msb = frame(10);
+  using Mode = Uc8279X4RefreshMode;
+  step("text page half", grayFrame(driver, bus, page1, nullptr, lsb, msb, Mode::Half, true));
+  step("text page fast", grayFrame(driver, bus, page2, nullptr, msb, lsb, Mode::Fast, true));
+  step("picture page", grayFrame(driver, bus, page1, &blanked, lsb, msb, Mode::Fast, true));
+  step("text page fast, panel on", grayFrame(driver, bus, page2, nullptr, lsb, msb, Mode::Fast, false));
+  step("plain page fast", driver.display(bus, page1.data(), Mode::Fast, true));
+}
+
 void scenario8179(int failAt) {
   std::printf("## uc8179 fail_at=%d\n", failAt);
   Uc8179X4ProDriver driver;
@@ -123,5 +158,6 @@ int main(int argc, char** argv) {
   scenario("pro-02", 0x02, true, 0);
   scenario("no-gray", 0x01, false, 0);
   for (int failAt = 1; failAt <= 24; ++failAt) scenario("fault", 0x68, true, failAt);
+  for (int failAt = 0; failAt <= 43; ++failAt) readerGrayScenario(failAt);
   return 0;
 }

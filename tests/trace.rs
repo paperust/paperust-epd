@@ -5,6 +5,7 @@
 
 use std::fmt::Write as _;
 
+use paperust_epd::gray::{GrayStart, Plane, PlaneSource, show_gray_frame};
 use paperust_epd::uc8179_x4pro::Uc8179X4Pro;
 use paperust_epd::uc8279_x4pro::{BUFFER_SIZE, Uc8279X4Pro};
 use paperust_epd::{Bus, Panel, RefreshMode};
@@ -163,6 +164,49 @@ fn scenario_uc8179(out: &mut String, fail_at: u32) {
     out.push_str(&bus.out);
 }
 
+/// The pictures of one page, as the reader draws them.
+struct Page<'a> {
+    bw: &'a [u8],
+    blanked: &'a [u8],
+    lsb: &'a [u8],
+    msb: &'a [u8],
+}
+
+impl PlaneSource for Page<'_> {
+    fn plane(&mut self, plane: Plane) -> &[u8] {
+        match plane {
+            Plane::Bw => self.bw,
+            Plane::BwWithoutImages => self.blanked,
+            Plane::GrayLsb => self.lsb,
+            Plane::GrayMsb => self.msb,
+        }
+    }
+}
+
+/// Mirrors `readerGrayScenario` in `tools/oracle/epd_trace.cpp`.
+fn scenario_reader_gray(out: &mut String, fail_at: u32) {
+    writeln!(out, "## reader-gray fail_at={fail_at}").unwrap();
+    let mut driver = Uc8279X4Pro::new();
+    let mut bus = TraceBus::new(fail_at);
+    let result = driver.begin(&mut bus, 0x68, true);
+    step(&mut bus, "begin", result);
+    let (page1, page2, blanked, lsb, msb) = (frame(6), frame(7), frame(8), frame(9), frame(10));
+    let mut first = Page { bw: &page1, blanked: &blanked, lsb: &lsb, msb: &msb };
+    let mut second = Page { bw: &page2, blanked: &blanked, lsb: &msb, msb: &lsb };
+    let result = show_gray_frame(&mut driver, &mut bus, &mut first, GrayStart::Refresh(RefreshMode::Half), true);
+    step(&mut bus, "text page half", result);
+    let result = show_gray_frame(&mut driver, &mut bus, &mut second, GrayStart::Refresh(RefreshMode::Fast), true);
+    step(&mut bus, "text page fast", result);
+    let result = show_gray_frame(&mut driver, &mut bus, &mut first, GrayStart::PicturesInTwoSteps, true);
+    step(&mut bus, "picture page", result);
+    let mut second = Page { bw: &page2, blanked: &blanked, lsb: &lsb, msb: &msb };
+    let result = show_gray_frame(&mut driver, &mut bus, &mut second, GrayStart::Refresh(RefreshMode::Fast), false);
+    step(&mut bus, "text page fast, panel on", result);
+    let result = driver.display(&mut bus, &page1, RefreshMode::Fast, true);
+    step(&mut bus, "plain page fast", result);
+    out.push_str(&bus.out);
+}
+
 fn assert_matches_golden(actual: &str, file: &str) {
     let golden_path = format!("{}/../../testdata/golden/epd/{file}", env!("CARGO_MANIFEST_DIR"));
     let golden = std::fs::read_to_string(golden_path).expect("golden trace exists");
@@ -189,6 +233,10 @@ fn uc8279_traffic_matches_cpp_driver() {
     scenario(&mut actual, "no-gray", 0x01, false, 0);
     for fail_at in 1..=24 {
         scenario(&mut actual, "fault", 0x68, true, fail_at);
+    }
+    // Every wait of the scenario fails once.
+    for fail_at in 0..=43 {
+        scenario_reader_gray(&mut actual, fail_at);
     }
     assert_matches_golden(&actual, "uc8279_x4pro.trace");
 }

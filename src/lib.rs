@@ -5,6 +5,7 @@
 //! top of `embedded-hal`. [`probe`] identifies the controller before a driver touches it.
 
 mod bus;
+pub mod gray;
 mod lut;
 pub mod probe;
 pub mod uc8179_x4pro;
@@ -33,7 +34,8 @@ pub enum RefreshMode {
 ///
 /// A grayscale frame takes four calls: [`Panel::display`] with the black-and-white frame, then
 /// [`Panel::copy_grayscale_lsb`], [`Panel::copy_grayscale_msb`] and [`Panel::display_gray`].
-/// [`Panel::cleanup_grayscale`] restores the black-and-white baseline afterwards.
+/// [`Panel::cleanup_grayscale`] restores the black-and-white baseline afterwards;
+/// [`gray::show_gray_frame`] makes these calls in the reader's order.
 pub trait Panel {
     fn supports_grayscale(&self) -> bool;
     /// Shows a black-and-white frame. `turn_off` powers the panel drivers down after the refresh.
