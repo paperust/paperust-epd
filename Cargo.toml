@@ -1,0 +1,14 @@
+[package]
+name = "paperust-epd"
+description = "E-paper panel controller drivers on top of embedded-hal"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+embedded-hal = "1.0"
+log = "0.4"
+
+[lints]
+workspace = true

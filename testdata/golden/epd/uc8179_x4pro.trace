@@ -1,0 +1,4334 @@
+## uc8179 fail_at=0
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=1
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 0
+# display a fast (first) -> 0
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=2
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 0
+# display a fast (first) -> 0
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=3
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 0
+# display b fast -> 0
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=4
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 0
+# display c half off -> 0
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=5
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 0
+# display c half off -> 0
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=6
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 0
+# display a full -> 0
+# gray msb before lsb -> 0
+# gray lsb -> 0
+# gray msb -> 0
+# gray display -> 0
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=9585c529
+stream 13 len=60000 fnv=9585c529
+# gray cleanup -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=7
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 0
+# display a full -> 0
+# gray msb before lsb -> 0
+# gray lsb -> 0
+# gray msb -> 0
+# gray display -> 0
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=9585c529
+stream 13 len=60000 fnv=9585c529
+# gray cleanup -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=8
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 0
+# gray lsb -> 0
+# gray msb -> 0
+# gray display -> 0
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=9585c529
+stream 13 len=60000 fnv=9585c529
+# gray cleanup -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=9
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 0
+# gray msb -> 0
+# gray display -> 0
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=9585c529
+stream 13 len=60000 fnv=9585c529
+# gray cleanup -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=10
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 0
+# gray display -> 0
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=9585c529
+stream 13 len=60000 fnv=9585c529
+# gray cleanup -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=11
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 0
+# gray display -> 0
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=9585c529
+stream 13 len=60000 fnv=9585c529
+# gray cleanup -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=12
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 0
+# display b fast after gray -> 0
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=13
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 0
+# display b fast after gray -> 0
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=14
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 0
+# display b fast after gray -> 0
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=15
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 0
+# display c fast after resync -> 0
+# gray lsb 2 -> 0
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=16
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 0
+# display c fast after resync -> 0
+# gray lsb 2 -> 0
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=17
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 0
+# gray lsb 2 -> 0
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=18
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 0
+# gray cleanup without display -> 0
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=19
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 0
+# display a fast -> 0
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=20
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 0
+# deep sleep -> 0
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=21
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 0
+# display b fast after sleep -> 0
+## uc8179 fail_at=22
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 0
+# display b fast after sleep -> 0
+## uc8179 fail_at=23
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1
+## uc8179 fail_at=24
+reset 50
+cmddata 00: 3f 0a
+cmddata 61: 03 20 02 58
+cmddata 65: 00 00 00 00
+cmddata 03: 20
+cmddata 06: 25 25 3c 25
+cmddata e1: 02
+cmddata e3: 22
+# begin -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast (first) -> 1
+stream 13 len=60000 fnv=63e17440
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=2f8e76c3
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display c half off -> 1
+stream 13 len=60000 fnv=9585c529
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a full -> 1
+# gray msb before lsb -> 0
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=bd8f14e6
+# gray lsb -> 1
+waitready 8179_gray_msb -> 1
+stream 13 len=60000 fnv=bc9cc87f
+# gray msb -> 1
+waitready 8179_gray_ready -> 1
+cmddata 00: 3f 0a
+cmddata 20: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 08 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 20 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 02 02 01 01 01 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 50: 29 07
+cmd 12
+waitbusy 8179_gray_DRF req=1 -> 1
+stream 10 len=60000 fnv=6d5fe942
+stream 13 len=60000 fnv=6d5fe942
+# gray display -> 1
+# gray cleanup -> 1
+waitready 8179_gray_pre_ready -> 1
+stream 13 len=60000 fnv=63e17440
+cmd 91
+cmddata 90: 00 00 03 1f 00 00 01 df 01
+cmddata 00: 3f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 20: 00 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 21: 20 06 01 06 06 01 00 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 22: aa 06 01 06 06 01 a0 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 23: 55 06 01 06 06 01 50 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmddata 24: 00 06 01 06 06 01 10 02 04 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+cmd 12
+waitbusy 8179_gray_pre_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+cmd 02
+waitbusy 8179_POF req=1 -> 1
+# display b fast after gray -> 1
+stream 13 len=60000 fnv=382e6b83
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=382e6b83
+# display c fast after resync -> 1
+waitready 8179_gray_lsb -> 1
+stream 10 len=60000 fnv=9644cec2
+# gray lsb 2 -> 1
+waitready 8179_gray_cleanup -> 1
+stream 10 len=60000 fnv=382e6b83
+stream 13 len=60000 fnv=382e6b83
+# gray cleanup without display -> 1
+stream 13 len=60000 fnv=9585c529
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 5a
+cmddata 00: 1f 0a
+cmd 03
+data 20
+cmd e1
+data 02
+cmd 91
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmd 92
+cmddata 50: a9 07
+stream 10 len=60000 fnv=9585c529
+# display a fast -> 1
+cmd 02
+waitbusy 8179_power_down req=1 -> 1
+cmd 07
+data a5
+# deep sleep -> 1
+stream 13 len=60000 fnv=63e17440
+stream 10 len=60000 fnv=db5206e5
+cmddata 50: 29 07
+cmd e0
+data 02
+cmd e5
+data 1e
+cmddata 00: 1f 0a
+cmd 04
+waitbusy 8179_PON req=1 -> 1
+cmd 12
+waitbusy 8179_DRF req=1 -> 1
+cmddata 50: a9 07
+stream 10 len=60000 fnv=63e17440
+# display b fast after sleep -> 1

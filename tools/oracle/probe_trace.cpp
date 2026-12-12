@@ -1,6 +1,6 @@
 // Runs generated panel responses through the C++ display probe and prints the transport calls,
 // the verdict and the X4 Pro panel variant. The Rust probe must print the same
-// (crates/papyrust-epd/tests/probe.rs).
+// (crates/paperust-epd/tests/probe.rs).
 #include <cstdint>
 #include <cstdio>
 #include <cstring>

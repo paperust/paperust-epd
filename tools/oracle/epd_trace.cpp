@@ -1,10 +1,12 @@
 // Runs a fixed scenario through the C++ UC8279 X4 Pro driver with a recording bus and prints the
-// bus traffic. The Rust driver must produce the same trace (crates/papyrust-epd/tests/trace.rs).
+// bus traffic. The Rust driver must produce the same trace (crates/paperust-epd/tests/trace.rs).
 #include <cstdio>
+#include <cstring>
 #include <cstdint>
 #include <string>
 #include <vector>
 
+#include "Uc8179X4ProDriver.h"
 #include "Uc8279X4ProDriver.h"
 
 using namespace papyrix::eink;
@@ -71,35 +73,52 @@ std::vector<uint8_t> frame(uint32_t seed) {
 
 void step(const char* name, bool result) { std::printf("# %s -> %d\n", name, result ? 1 : 0); }
 
-void scenario(const char* title, uint8_t lutVersion, bool programPll, int failAt) {
-  std::printf("## %s lut=%02x pll=%d fail_at=%d\n", title, lutVersion, programPll ? 1 : 0, failAt);
-  Uc8279X4ProDriver driver;
-  TraceBus bus(failAt);
+template <typename Driver, typename Mode>
+void steps(Driver& driver, TraceBus& bus) {
   const auto a = frame(1), b = frame(2), c = frame(3), lsb = frame(4), msb = frame(5);
-  step("begin", driver.begin(bus, lutVersion, programPll));
-  std::printf("# grayscale %d\n", driver.supportsGrayscale() ? 1 : 0);
-  step("display a fast (first)", driver.display(bus, a.data(), Uc8279X4RefreshMode::Fast, false));
-  step("display b fast", driver.display(bus, b.data(), Uc8279X4RefreshMode::Fast, false));
-  step("display c half off", driver.display(bus, c.data(), Uc8279X4RefreshMode::Half, true));
-  step("display a full", driver.display(bus, a.data(), Uc8279X4RefreshMode::Full, false));
+  step("display a fast (first)", driver.display(bus, a.data(), Mode::Fast, false));
+  step("display b fast", driver.display(bus, b.data(), Mode::Fast, false));
+  step("display c half off", driver.display(bus, c.data(), Mode::Half, true));
+  step("display a full", driver.display(bus, a.data(), Mode::Full, false));
   step("gray msb before lsb", driver.copyGrayscaleMsb(bus, msb.data()));
   step("gray lsb", driver.copyGrayscaleLsb(bus, lsb.data()));
   step("gray msb", driver.copyGrayscaleMsb(bus, msb.data()));
   step("gray display", driver.displayGray(bus, false));
   step("gray cleanup", driver.cleanupGrayscale(bus, a.data()));
-  step("display b fast after gray", driver.display(bus, b.data(), Uc8279X4RefreshMode::Fast, true));
+  step("display b fast after gray", driver.display(bus, b.data(), Mode::Fast, true));
   driver.requestResync();
-  step("display c fast after resync", driver.display(bus, c.data(), Uc8279X4RefreshMode::Fast, false));
+  step("display c fast after resync", driver.display(bus, c.data(), Mode::Fast, false));
   step("gray lsb 2", driver.copyGrayscaleLsb(bus, lsb.data()));
   step("gray cleanup without display", driver.cleanupGrayscale(bus, c.data()));
-  step("display a fast", driver.display(bus, a.data(), Uc8279X4RefreshMode::Fast, false));
+  step("display a fast", driver.display(bus, a.data(), Mode::Fast, false));
   step("deep sleep", driver.deepSleep(bus));
-  step("display b fast after sleep", driver.display(bus, b.data(), Uc8279X4RefreshMode::Fast, false));
+  step("display b fast after sleep", driver.display(bus, b.data(), Mode::Fast, false));
+}
+
+void scenario(const char* title, uint8_t lutVersion, bool programPll, int failAt) {
+  std::printf("## %s lut=%02x pll=%d fail_at=%d\n", title, lutVersion, programPll ? 1 : 0, failAt);
+  Uc8279X4ProDriver driver;
+  TraceBus bus(failAt);
+  step("begin", driver.begin(bus, lutVersion, programPll));
+  std::printf("# grayscale %d\n", driver.supportsGrayscale() ? 1 : 0);
+  steps<Uc8279X4ProDriver, Uc8279X4RefreshMode>(driver, bus);
+}
+
+void scenario8179(int failAt) {
+  std::printf("## uc8179 fail_at=%d\n", failAt);
+  Uc8179X4ProDriver driver;
+  TraceBus bus(failAt);
+  step("begin", driver.begin(bus));
+  steps<Uc8179X4ProDriver, Uc8179RefreshMode>(driver, bus);
 }
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+  if (argc == 2 && std::strcmp(argv[1], "uc8179") == 0) {
+    for (int failAt = 0; failAt <= 24; ++failAt) scenario8179(failAt);
+    return 0;
+  }
   scenario("pro-68", 0x68, true, 0);
   scenario("pro-02", 0x02, true, 0);
   scenario("no-gray", 0x01, false, 0);
