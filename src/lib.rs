@@ -9,6 +9,7 @@ pub mod gray;
 mod lut;
 pub mod probe;
 pub mod uc8179_x4pro;
+pub mod uc8279_x3;
 pub mod uc8279_x4pro;
 mod x4pro;
 

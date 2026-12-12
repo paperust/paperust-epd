@@ -1,5 +1,6 @@
-// Runs a fixed scenario through the C++ UC8279 X4 Pro driver with a recording bus and prints the
-// bus traffic. The Rust driver must produce the same trace (crates/paperust-epd/tests/trace.rs).
+// Runs fixed scenarios through the C++ panel drivers (UC8279 X4 Pro, UC8179 X4 Pro, UC8279 X3)
+// with a recording bus and prints the bus traffic. The Rust drivers must produce the same traces
+// (crates/paperust-epd/tests/trace.rs).
 #include <cstdio>
 #include <cstring>
 #include <cstdint>
@@ -7,6 +8,7 @@
 #include <vector>
 
 #include "Uc8179X4ProDriver.h"
+#include "Uc8279X3Driver.h"
 #include "Uc8279X4ProDriver.h"
 
 using namespace papyrix::eink;
@@ -147,9 +149,67 @@ void scenario8179(int failAt) {
   steps<Uc8179X4ProDriver, Uc8179RefreshMode>(driver, bus);
 }
 
+// The X3 driver: its grayscale calls return nothing, so those steps print no result. Mirrors
+// scenario_x3 in crates/paperust-epd/tests/trace.rs.
+void scenarioX3(int failAt) {
+  std::printf("## x3 fail_at=%d\n", failAt);
+  Uc8279X3Driver driver;
+  TraceBus bus(failAt);
+  using Mode = Uc8279RefreshMode;
+  // A frame of the X3 size: the X4 frame of the seed repeated, mixed with the offset.
+  const auto x3Frame = [](uint32_t seed) {
+    const auto source = frame(seed);
+    std::vector<uint8_t> plane(Uc8279X3Driver::BUFFER_SIZE);
+    for (size_t i = 0; i < plane.size(); ++i) plane[i] = source[i % source.size()] ^ static_cast<uint8_t>(i >> 8);
+    return plane;
+  };
+  const auto a = x3Frame(11), b = x3Frame(12), c = x3Frame(13), lsb = x3Frame(14), msb = x3Frame(15);
+  const auto call = [](const char* name) { std::printf("# %s\n", name); };
+  driver.begin(bus);
+  call("begin");
+  step("display a fast (first)", driver.display(bus, a.data(), Mode::Fast, false));
+  step("display b fast (second)", driver.display(bus, b.data(), Mode::Fast, false));
+  step("display c fast", driver.display(bus, c.data(), Mode::Fast, false));
+  driver.setBackgroundHint(true);
+  step("display a fast dark", driver.display(bus, a.data(), Mode::Fast, true));
+  step("display b half dark", driver.display(bus, b.data(), Mode::Half, false));
+  driver.setBackgroundHint(false);
+  driver.copyGrayscaleMsb(bus, msb.data());
+  call("gray msb before lsb");
+  driver.displayGray(bus, false);
+  call("gray display without planes");
+  driver.copyGrayscaleLsb(bus, lsb.data());
+  call("gray lsb");
+  driver.copyGrayscaleMsb(bus, msb.data());
+  call("gray msb");
+  driver.displayGray(bus, false);
+  call("gray display");
+  driver.grayscaleRevert(bus);
+  call("gray revert");
+  driver.grayscaleRevert(bus);
+  call("gray revert again");
+  driver.copyGrayscaleLsb(bus, lsb.data());
+  driver.copyGrayscaleMsb(bus, msb.data());
+  driver.displayGray(bus, true);
+  call("gray display off");
+  driver.cleanupGrayscale(bus, c.data());
+  call("gray cleanup");
+  step("display a fast after gray", driver.display(bus, a.data(), Mode::Fast, false));
+  driver.requestResync();
+  step("display b fast after resync", driver.display(bus, b.data(), Mode::Fast, true));
+  step("display c full", driver.display(bus, c.data(), Mode::Full, false));
+  step("deep sleep", driver.deepSleep(bus));
+  step("deep sleep again", driver.deepSleep(bus));
+  step("display a fast after sleep", driver.display(bus, a.data(), Mode::Fast, false));
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (argc == 2 && std::strcmp(argv[1], "x3") == 0) {
+    for (int failAt = 0; failAt <= 24; ++failAt) scenarioX3(failAt);
+    return 0;
+  }
   if (argc == 2 && std::strcmp(argv[1], "uc8179") == 0) {
     for (int failAt = 0; failAt <= 24; ++failAt) scenario8179(failAt);
     return 0;

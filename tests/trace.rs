@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 
 use paperust_epd::gray::{GrayStart, Plane, PlaneSource, show_gray_frame};
 use paperust_epd::uc8179_x4pro::Uc8179X4Pro;
+use paperust_epd::uc8279_x3::{self, Uc8279X3};
 use paperust_epd::uc8279_x4pro::{BUFFER_SIZE, Uc8279X4Pro};
 use paperust_epd::{Bus, Panel, RefreshMode};
 
@@ -250,6 +251,79 @@ fn uc8179_traffic_matches_cpp_driver() {
     assert_matches_golden(&actual, "uc8179_x4pro.trace");
 }
 
+/// A frame of the X3 size: the X4 frame of the seed repeated, mixed with the offset.
+fn x3_frame(seed: u32) -> Vec<u8> {
+    let source = frame(seed);
+    (0..uc8279_x3::BUFFER_SIZE).map(|i| source[i % source.len()] ^ (i >> 8) as u8).collect()
+}
+
+/// Mirrors `scenarioX3` in `tools/oracle/epd_trace.cpp`.
+fn scenario_x3(out: &mut String, fail_at: u32) {
+    writeln!(out, "## x3 fail_at={fail_at}").unwrap();
+    let mut driver = Uc8279X3::new();
+    let mut bus = TraceBus::new(fail_at);
+    let (a, b, c, lsb, msb) = (x3_frame(11), x3_frame(12), x3_frame(13), x3_frame(14), x3_frame(15));
+    let call = |bus: &mut TraceBus, name: &str| writeln!(bus.out, "# {name}").unwrap();
+    let fast = RefreshMode::Fast;
+    driver.begin(&mut bus);
+    call(&mut bus, "begin");
+    let result = driver.display(&mut bus, &a, fast, false);
+    step(&mut bus, "display a fast (first)", result);
+    let result = driver.display(&mut bus, &b, fast, false);
+    step(&mut bus, "display b fast (second)", result);
+    let result = driver.display(&mut bus, &c, fast, false);
+    step(&mut bus, "display c fast", result);
+    driver.set_background_hint(true);
+    let result = driver.display(&mut bus, &a, fast, true);
+    step(&mut bus, "display a fast dark", result);
+    let result = driver.display(&mut bus, &b, RefreshMode::Half, false);
+    step(&mut bus, "display b half dark", result);
+    driver.set_background_hint(false);
+    driver.copy_grayscale_msb(&mut bus, &msb);
+    call(&mut bus, "gray msb before lsb");
+    driver.display_gray(&mut bus, false);
+    call(&mut bus, "gray display without planes");
+    driver.copy_grayscale_lsb(&mut bus, &lsb);
+    call(&mut bus, "gray lsb");
+    driver.copy_grayscale_msb(&mut bus, &msb);
+    call(&mut bus, "gray msb");
+    driver.display_gray(&mut bus, false);
+    call(&mut bus, "gray display");
+    driver.grayscale_revert(&mut bus);
+    call(&mut bus, "gray revert");
+    driver.grayscale_revert(&mut bus);
+    call(&mut bus, "gray revert again");
+    driver.copy_grayscale_lsb(&mut bus, &lsb);
+    driver.copy_grayscale_msb(&mut bus, &msb);
+    driver.display_gray(&mut bus, true);
+    call(&mut bus, "gray display off");
+    driver.cleanup_grayscale(&mut bus, &c);
+    call(&mut bus, "gray cleanup");
+    let result = driver.display(&mut bus, &a, fast, false);
+    step(&mut bus, "display a fast after gray", result);
+    driver.request_resync();
+    let result = driver.display(&mut bus, &b, fast, true);
+    step(&mut bus, "display b fast after resync", result);
+    let result = driver.display(&mut bus, &c, RefreshMode::Full, false);
+    step(&mut bus, "display c full", result);
+    let result = driver.deep_sleep(&mut bus);
+    step(&mut bus, "deep sleep", result);
+    let result = driver.deep_sleep(&mut bus);
+    step(&mut bus, "deep sleep again", result);
+    let result = driver.display(&mut bus, &a, fast, false);
+    step(&mut bus, "display a fast after sleep", result);
+    out.push_str(&bus.out);
+}
+
+#[test]
+fn x3_traffic_matches_cpp_driver() {
+    let mut actual = String::new();
+    for fail_at in 0..=24 {
+        scenario_x3(&mut actual, fail_at);
+    }
+    assert_matches_golden(&actual, "uc8279_x3.trace");
+}
+
 #[test]
 fn rejects_frames_of_wrong_size() {
     let mut driver = Uc8279X4Pro::new();
@@ -258,4 +332,24 @@ fn rejects_frames_of_wrong_size() {
     let before = bus.out.len();
     assert!(!driver.display(&mut bus, &[0xFF; 100], RefreshMode::Full, false));
     assert_eq!(bus.out.len(), before, "nothing is sent for a rejected frame");
+}
+
+#[test]
+fn x3_rejects_planes_of_wrong_size() {
+    let mut driver = Uc8279X3::new();
+    let mut bus = TraceBus::new(0);
+    driver.begin(&mut bus);
+    let before = bus.out.len();
+    let short = [0xFF; 100];
+    assert!(!Panel::display(&mut driver, &mut bus, &short, RefreshMode::Full, false));
+    assert!(!Panel::copy_grayscale_lsb(&mut driver, &mut bus, &short));
+    assert!(!Panel::copy_grayscale_msb(&mut driver, &mut bus, &short));
+    assert!(!Panel::display_gray(&mut driver, &mut bus, false));
+    assert!(!Panel::cleanup_grayscale(&mut driver, &mut bus, &short));
+    assert_eq!(bus.out.len(), before, "nothing is sent for a rejected plane");
+    // A good low plane, then a bad high one: not taken, although an earlier one was.
+    let plane = x3_frame(1);
+    assert!(Panel::copy_grayscale_lsb(&mut driver, &mut bus, &plane));
+    assert!(Panel::copy_grayscale_msb(&mut driver, &mut bus, &plane));
+    assert!(!Panel::copy_grayscale_msb(&mut driver, &mut bus, &short));
 }
