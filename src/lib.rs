@@ -8,9 +8,12 @@ mod bus;
 pub mod gray;
 mod lut;
 pub mod probe;
+pub mod ssd1677;
 pub mod uc8179_x4pro;
+pub mod uc8253_x3;
 pub mod uc8279_x3;
 pub mod uc8279_x4pro;
+pub mod x3_controller;
 mod x4pro;
 
 pub use bus::{Bus, SpiPanelBus};

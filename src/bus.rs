@@ -9,8 +9,8 @@ const ASSERT_TIMEOUT_MS: u32 = 1000;
 /// How long an operation may keep BUSY asserted, in milliseconds.
 const COMPLETE_TIMEOUT_MS: u32 = 30_000;
 
-/// Operations a controller driver needs. BUSY is active low: the controller is busy while the
-/// line is low.
+/// Operations a controller driver needs. "Asserted" BUSY means the controller is busy: the line
+/// is low on UC8xxx controllers and high on SSD1677 ([`SpiPanelBus::with_busy_high`]).
 pub trait Bus {
     /// Pulses RESET, then waits `extra_settle_ms` more.
     fn reset(&mut self, extra_settle_ms: u16);
@@ -31,6 +31,13 @@ pub trait Bus {
     fn wait_busy(&mut self, operation: &str, require_assertion: bool) -> bool;
     /// Waits for BUSY to release.
     fn wait_ready(&mut self, operation: &str) -> bool;
+    /// Sends a command and opens a data stream in the same chip-select window; follow with
+    /// [`Bus::write`] and [`Bus::end_data`].
+    fn begin_command_data(&mut self, command: u8) {
+        self.begin_data(command);
+    }
+    /// Waits, as a driver does between steps.
+    fn delay_ms(&mut self, _ms: u32) {}
 }
 
 /// [`Bus`] over an exclusive SPI bus and four GPIO lines.
@@ -46,6 +53,11 @@ pub struct SpiPanelBus<SPI, CS, DC, RST, BUSY, DELAY> {
     busy: BUSY,
     delay: DELAY,
     reset_low_ms: u16,
+    /// RESET high before the pulse and the settle after it, in milliseconds.
+    reset_edges_ms: (u16, u16),
+    /// SSD1677 holds BUSY high while it works; UC8xxx controllers hold it low.
+    busy_high: bool,
+    complete_timeout_ms: u32,
     faulted: bool,
 }
 
@@ -60,9 +72,36 @@ where
 {
     /// `reset_low_ms` is the RESET pulse width; the C++ firmware uses 10 ms for UC8279 panels.
     pub fn new(spi: SPI, cs: CS, dc: DC, rst: RST, busy: BUSY, delay: DELAY, reset_low_ms: u16) -> Self {
-        let mut bus = Self { spi, cs, dc, rst, busy, delay, reset_low_ms, faulted: false };
+        let mut bus = Self {
+            spi,
+            cs,
+            dc,
+            rst,
+            busy,
+            delay,
+            reset_low_ms,
+            reset_edges_ms: (10, 10),
+            busy_high: false,
+            complete_timeout_ms: COMPLETE_TIMEOUT_MS,
+            faulted: false,
+        };
         bus.check(|bus| bus.cs.set_high().is_ok() && bus.dc.set_high().is_ok());
         bus
+    }
+
+    /// The RESET timing of `Display::resetDisplay` in the C++ firmware: 20 ms high, the pulse,
+    /// 20 ms to settle.
+    pub fn with_display_reset(mut self) -> Self {
+        self.reset_edges_ms = (20, 20);
+        self
+    }
+
+    /// BUSY high while the controller works, as on SSD1677, and the longest wait for it to
+    /// release, in milliseconds.
+    pub fn with_busy_high(mut self, complete_timeout_ms: u32) -> Self {
+        self.busy_high = true;
+        self.complete_timeout_ms = complete_timeout_ms;
+        self
     }
 
     /// True after any SPI or GPIO operation failed.
@@ -77,8 +116,9 @@ where
     }
 
     fn busy_asserted(&mut self) -> bool {
-        match self.busy.is_low() {
-            Ok(low) => low,
+        let level = if self.busy_high { self.busy.is_high() } else { self.busy.is_low() };
+        match level {
+            Ok(asserted) => asserted,
             Err(_) => {
                 self.faulted = true;
                 false
@@ -97,12 +137,13 @@ where
     DELAY: DelayNs,
 {
     fn reset(&mut self, extra_settle_ms: u16) {
+        let (before, after) = self.reset_edges_ms;
         self.check(|bus| bus.rst.set_high().is_ok());
-        self.delay.delay_ms(10);
+        self.delay.delay_ms(u32::from(before));
         self.check(|bus| bus.rst.set_low().is_ok());
         self.delay.delay_ms(u32::from(self.reset_low_ms));
         self.check(|bus| bus.rst.set_high().is_ok());
-        self.delay.delay_ms(10 + u32::from(extra_settle_ms));
+        self.delay.delay_ms(u32::from(after) + u32::from(extra_settle_ms));
     }
 
     fn command(&mut self, command: u8) {
@@ -143,6 +184,20 @@ where
         self.check(|bus| bus.dc.set_high().is_ok() && bus.cs.set_low().is_ok());
     }
 
+    fn begin_command_data(&mut self, command: u8) {
+        self.check(|bus| {
+            bus.cs.set_low().is_ok()
+                && bus.dc.set_low().is_ok()
+                && bus.spi.write(&[command]).is_ok()
+                && bus.spi.flush().is_ok()
+                && bus.dc.set_high().is_ok()
+        });
+    }
+
+    fn delay_ms(&mut self, ms: u32) {
+        self.delay.delay_ms(ms);
+    }
+
     fn write(&mut self, values: &[u8]) {
         self.check(|bus| bus.spi.write(values).is_ok());
     }
@@ -173,7 +228,7 @@ where
 
     fn wait_ready(&mut self, operation: &str) -> bool {
         let mut waited = 0;
-        while self.busy_asserted() && waited <= COMPLETE_TIMEOUT_MS {
+        while self.busy_asserted() && waited <= self.complete_timeout_ms {
             self.delay.delay_ms(1);
             waited += 1;
         }
