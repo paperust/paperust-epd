@@ -220,7 +220,7 @@ fn scenario_x3(bus: &mut WireBus, fail_at: usize) {
 }
 
 fn compare(golden: &str, scenario: fn(&mut WireBus, usize)) {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/golden/epd").join(golden);
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("testdata/golden/epd").join(golden);
     let expected = std::fs::read_to_string(&path).unwrap();
     let mut out = String::new();
     for fail_at in 0..=40 {

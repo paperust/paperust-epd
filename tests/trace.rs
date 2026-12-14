@@ -209,7 +209,7 @@ fn scenario_reader_gray(out: &mut String, fail_at: u32) {
 }
 
 fn assert_matches_golden(actual: &str, file: &str) {
-    let golden_path = format!("{}/../../testdata/golden/epd/{file}", env!("CARGO_MANIFEST_DIR"));
+    let golden_path = format!("{}/testdata/golden/epd/{file}", env!("CARGO_MANIFEST_DIR"));
     let golden = std::fs::read_to_string(golden_path).expect("golden trace exists");
     if actual != golden {
         let line = actual.lines().zip(golden.lines()).position(|(a, g)| a != g);

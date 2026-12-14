@@ -120,7 +120,7 @@ fn classification_matches_cpp_probe() {
         .unwrap();
     }
 
-    let golden_path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/golden/epd/probe.trace");
+    let golden_path = concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/golden/epd/probe.trace");
     let golden = std::fs::read_to_string(golden_path).expect("golden trace exists");
     let mismatch = actual.lines().zip(golden.lines()).find(|(a, g)| a != g);
     assert_eq!(mismatch, None, "first differing line (rust, c++)");

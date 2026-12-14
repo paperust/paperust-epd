@@ -1,10 +1,16 @@
 [package]
 name = "paperust-epd"
-description = "E-paper panel controller drivers on top of embedded-hal"
+description = "E-paper panel controller drivers (UC8279, UC8179, UC8253, SSD1677) on top of embedded-hal"
+keywords = ["e-paper", "eink", "epd", "embedded-hal", "driver"]
+categories = ["embedded", "hardware-support"]
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
+# The goldens, the C++ oracles and the build tooling stay in the repository.
+include = ["/src", "/Cargo.toml", "/README.md", "/LICENSE-*", "/NOTICE"]
 
 [dependencies]
 embedded-hal = "1.0"
@@ -12,3 +18,19 @@ log = "0.4"
 
 [lints]
 workspace = true
+
+[workspace]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/paperust/paperust-epd"
+rust-version = "1.90"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
