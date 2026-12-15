@@ -1,59 +1,141 @@
 # paperust-epd
 
-E-paper panel controller drivers on top of [`embedded-hal`] 1.0 for the panels of the Xteink X3,
-X4 and X4 Pro readers, part of the [Paperust] firmware. The command sequences follow the C++
-drivers of the [PapyriX] firmware and are checked against them.
+E-paper panel bus, panel probe and drivers: UC8279 and UC8179 (X4 Pro), UC8279 and UC8253 (X3), SSD1677 (X4).
+
+The panel layer of [Paperust](https://github.com/paperust/paperust), the firmware for Xteink
+e-paper readers. It identifies the panel controller of the X3 and X4 Pro, sends frames and
+grayscale planes to the panel, and puts it to sleep. The drivers talk to the hardware through
+[`embedded-hal`](https://crates.io/crates/embedded-hal) 1.0, so the same command sequences run on
+the device and against a recording bus on a PC. The ESP-IDF firmware (`firmware/paperust-fw` in
+the paperust repository) is its only caller; the simulator has no panel.
 
 ## Features
 
-- **UC8279** for the X4 Pro (800x480 visible, 600 gate lines) and the X3 (792x528).
-- **UC8179** for the X4 Pro panels that carry it.
-- **UC8253** for the X3 and **SSD1677** for the X4 (ESP32-C3 boards, one frame buffer: the
-  controller keeps the previous frame in its own RAM).
-- Full, half and fast black-and-white refreshes, the two grayscale planes for anti-aliased text
-  (`gray`), deep sleep.
-- A controller **probe** for the X3 and X4 Pro (status and version reads over the three-wire SPI
-  read protocol, MTP area) and the policy that picks the X3 controller from settings, the probe
-  cache or the probe (`x3_controller`).
-- Every driver talks through the `Bus` trait. `SpiPanelBus` implements it with `SpiDevice`,
-  `OutputPin` (DC, RESET), `InputPin` (BUSY) and `DelayNs`; tests implement it with a recorder.
+- The `Panel` trait that every driver implements: `display` with a `RefreshMode` (`Full`, `Half`,
+  `Fast`), `request_resync`, `copy_grayscale_lsb`, `copy_grayscale_msb`, `display_gray`,
+  `cleanup_grayscale`, `deep_sleep` and `supports_grayscale`. Each call returns `false` when the
+  panel did not respond or the call is not valid in the current state; the driver then forces a
+  full refresh on the next frame.
+- Drivers:
+  - `uc8279_x4pro::Uc8279X4Pro`: X4 Pro, 800x480 visible of 600 addressed gate lines, with the
+    grayscale waveforms chosen by the LUT version that the probe reads.
+  - `uc8179_x4pro::Uc8179X4Pro`: the X4 Pro panels with a UC8179.
+  - `uc8279_x3::Uc8279X3`: X3 (792x528) with a UC8279, with a dark-page hint
+    (`set_background_hint`).
+  - `uc8253_x3::Uc8253Driver`: X3 with a UC8253; the controller keeps the previous frame in its
+    own RAM.
+  - `ssd1677::Ssd1677Driver`: X4 (800x480); the previous frame stays in the controller's RED RAM,
+    and `display_window` refreshes a rectangle.
+  - `X4ProDriver`: picks the UC8279 or UC8179 driver of an X4 Pro from the probe report.
+- `probe`: resets the controller, reads its status and version twice and, when needed, the MTP
+  area over the three-wire SPI read protocol, and classifies the answers (`Verdict`:
+  `Uc8279Confirmed`, `Uc8253StableDefault`, `Inconclusive`). `BitBang` implements the reads on top
+  of a `ProbeIo` of GPIO operations.
+- `x3_controller`: which controller drives an X3 panel, from the override and probe cache stored
+  in settings or from the probe (`resolve_stored`, `resolve_probed`, `CACHE_VERSION`).
+- `gray::show_gray_frame`: a page with anti-aliased text in the reader's order (black-and-white
+  frame, the two grayscale planes, cleanup), with the planes drawn on demand by a `PlaneSource`
+  into one frame buffer; pages with pictures go up in two fast refreshes (`GrayStart`).
+- The `Bus` trait (command, data, streamed writes, RESET, BUSY waits). `SpiPanelBus` implements it
+  with an `embedded-hal` `SpiBus`, `OutputPin`s for CS, DC and RESET, an `InputPin` for BUSY and
+  `DelayNs`; `with_busy_high` and `with_display_reset` adapt it to SSD1677 and the C3 boards.
 
-## `std` and memory
+## Limits and security
 
-The crate builds on `std` (it is used on ESP-IDF and on the PC); there is no `no_std` build yet.
-The caller owns the frame buffer and passes it in. The only allocation of the drivers is the copy
-of the base frame that the X4 Pro drivers keep for grayscale refreshes: one frame of
-48 000 bytes, reserved with `try_reserve_exact` in `begin`, which reports a failure instead of
-aborting. The crate has no `unsafe` code (`unsafe_code = "forbid"`).
+- The caller owns the frame buffer and passes it in. Frames and planes of the wrong size are
+  rejected before anything is sent (`BUFFER_SIZE` of each driver, `FRAME_SIZE_800X480` = 48 000
+  bytes for the X4 Pro).
+- The only allocation is the copy of the black-and-white frame that the X4 Pro drivers keep as the
+  base of grayscale planes: 48 000 bytes, reserved in `begin` with `try_reserve_exact`, which
+  returns `false` instead of aborting when memory is short.
+- Every BUSY wait is bounded: 1 s for BUSY to assert (`ASSERT_TIMEOUT_MS`), 30 s for it to release
+  (`COMPLETE_TIMEOUT_MS`), 10 s on SSD1677 (`ssd1677::BUSY_TIMEOUT_MS`). A timeout makes the driver
+  forget what the controller RAM holds, so the next frame is a full one.
+- A failed SPI or GPIO operation latches `SpiPanelBus::faulted` and makes every later wait fail.
+- No `unsafe` code (`unsafe_code = "forbid"` in `[workspace.lints.rust]`). The crate builds on
+  `std` (ESP-IDF and the PC); there is no `no_std` build.
 
-## Checked against the PapyriX drivers
+## Usage
 
-The tests run the same scenarios through the C++ drivers and through these drivers and compare the
-bus traffic line by line: commands, data, DC/RESET levels, BUSY waits and timeouts.
+```rust,ignore
+use paperust_epd::probe::{self, BitBang};
+use paperust_epd::{FRAME_SIZE_800X480, Panel, RefreshMode, SpiPanelBus, X4ProDriver};
 
-| Golden trace | C++ source | Test |
+// Identify the controller before any driver sends it commands. `io` implements
+// `probe::ProbeIo` on the panel pins.
+let report = probe::run(&mut BitBang(io));
+
+// embedded-hal 1.0 SPI bus, CS, DC, RESET and BUSY pins, a delay; a 10 ms RESET pulse.
+let mut bus = SpiPanelBus::new(spi, cs, dc, rst, busy, delay, 10);
+let Some(mut panel) = X4ProDriver::begin(&mut bus, &report) else {
+    return; // no driver for this panel, or no memory for the grayscale base
+};
+
+let frame = vec![0xFF; FRAME_SIZE_800X480]; // white
+if !panel.display(&mut bus, &frame, RefreshMode::Full, true) {
+    panel.request_resync();
+}
+panel.deep_sleep(&mut bus);
+```
+
+## Building and testing
+
+All tools come from the Nix dev shell (`flake.nix`); the C++ oracle runs in Docker.
+
+```sh
+nix develop -c just check   # cargo fmt --check, clippy -D warnings, tests
+nix develop -c just test    # tests only
+just oracle                 # regenerate testdata/golden/epd from the C++ drivers (Docker)
+```
+
+The crate depends on no other Paperust repository and builds on its own, without the sibling
+checkouts. If the shared Cargo configuration is installed as `.cargo/config.toml` in the parent
+directory, Cargo loads its patches, so the other library checkouts must then be present; see
+[Development setup](https://github.com/paperust/paperust#development-setup) and
+[Library repositories](https://paperust-site.paperust.workers.dev/developers/building/#library-repositories).
+The tests read no data from other repositories.
+
+CI (`.github/workflows/check.yaml`) runs `nix develop -c just check` on a checkout of this
+repository alone, without sibling checkouts.
+
+## Test data and oracles
+
+The goldens in `testdata/golden/epd` are bus traces of the C++ drivers of
+[PapyriX](https://github.com/bigbag/papyrix-reader), built on a PC. The tests run the same
+scenarios through these drivers on a recording `Bus` and compare the traffic line by line:
+commands, data, RESET, BUSY waits and their results, with a failure injected at each wait in turn.
+
+| Golden | C++ source | Test |
 |---|---|---|
 | `uc8279_x4pro.trace`, `uc8179_x4pro.trace`, `uc8279_x3.trace` | `Uc8279X4ProDriver`, `Uc8179X4ProDriver`, `Uc8279X3Driver` | `tests/trace.rs` |
 | `ssd1677_x4.trace`, `uc8253_x3.trace` | `Display.cpp` of the ESP32-C3 build on the mocks of the C++ tests | `tests/display_trace.rs` |
-| `probe.trace` | `X3DisplayProbeClassifier` | `tests/probe.rs` |
+| `probe.trace` | `X3DisplayProbeClassifier`, 4000 generated panel replies | `tests/probe.rs` |
 
-The goldens in `testdata/golden/epd` are generated, never edited by hand: `just oracle` builds
-the C++ sources of [papyrix-reader][PapyriX] (next to this repository, or `PAPYRIX_CPP`) with the
-programs in `tools/oracle` in a Linux container and rewrites them.
+`tests/probe.rs` also decodes the bit-banged reads of `BitBang` against a simulated three-wire
+controller, and `tests/trace.rs` checks that frames and planes of the wrong size send nothing.
 
-## Development
+The goldens are generated, never edited by hand. `just oracle` (command `epd-trace`) builds the
+programs in `tools/oracle` against a `papyrix-reader` checkout next to this repository, or the
+one in `PAPYRIX_CPP`, in a Linux container (`docker/oracle.Dockerfile`), and rewrites every
+trace.
 
-```sh
-nix develop -c just check    # fmt, clippy -D warnings, tests
-just oracle                  # regenerate the goldens (Docker)
-```
+## Paperust dependencies
+
+None: the crate depends only on `embedded-hal` and `log`.
+
+Used by the firmware of [paperust](https://github.com/paperust/paperust)
+(`firmware/paperust-fw`).
+
+## Documentation
+
+- [Architecture: repositories](https://paperust-site.paperust.workers.dev/developers/architecture/#repositories)
+- [Architecture: the reading pipeline](https://paperust-site.paperust.workers.dev/developers/architecture/#the-reading-pipeline)
+- [Verification: oracles](https://paperust-site.paperust.workers.dev/developers/verification/#oracles)
+- [Supported devices](https://paperust-site.paperust.workers.dev/#supported-devices)
 
 ## License
 
-Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT)
-at your option. It contains code derived from the PapyriX firmware (MIT, Copyright (c) 2026 Pavel
-Liashkov); see [NOTICE](NOTICE).
-
-[`embedded-hal`]: https://crates.io/crates/embedded-hal
-[PapyriX]: https://github.com/bigbag/papyrix-reader
-[Paperust]: https://github.com/paperust/paperust
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
+[MIT license](LICENSE-MIT) at your option. It contains code derived from PapyriX
+(https://github.com/bigbag/papyrix-reader, MIT, Copyright (c) 2026 Pavel Liashkov); see
+[NOTICE](NOTICE).
