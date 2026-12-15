@@ -1,8 +1,8 @@
 # paperust-epd
 
-E-paper panel controller drivers on top of [`embedded-hal`] 1.0, ported from the C++ firmware of
-the [PapyriX] e-reader. They drive the panels of the Xteink X3, X4 and X4 Pro readers and are used
-by the [Paperust] firmware.
+E-paper panel controller drivers on top of [`embedded-hal`] 1.0 for the panels of the Xteink X3,
+X4 and X4 Pro readers, part of the [Paperust] firmware. The command sequences follow the C++
+drivers of the [PapyriX] firmware and are checked against them.
 
 ## Features
 
@@ -26,7 +26,7 @@ of the base frame that the X4 Pro drivers keep for grayscale refreshes: one fram
 48 000 bytes, reserved with `try_reserve_exact` in `begin`, which reports a failure instead of
 aborting. The crate has no `unsafe` code (`unsafe_code = "forbid"`).
 
-## Verified against the C++ firmware
+## Checked against the PapyriX drivers
 
 The tests run the same scenarios through the C++ drivers and through these drivers and compare the
 bus traffic line by line: commands, data, DC/RESET levels, BUSY waits and timeouts.
@@ -51,7 +51,7 @@ just oracle                  # regenerate the goldens (Docker)
 ## License
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT)
-at your option. This is a port of parts of the PapyriX firmware (MIT, Copyright (c) 2026 Pavel
+at your option. It contains code derived from the PapyriX firmware (MIT, Copyright (c) 2026 Pavel
 Liashkov); see [NOTICE](NOTICE).
 
 [`embedded-hal`]: https://crates.io/crates/embedded-hal
