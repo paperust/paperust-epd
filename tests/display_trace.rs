@@ -1,6 +1,6 @@
 //! The bus traffic of the ESP32-C3 panel drivers against `Display` of the C++ firmware: the
-//! scenarios of `tools/oracle/display_trace.cpp`, printed in its format. The golden traces come
-//! from `just oracle epd-trace`.
+//! scenarios of the C++ trace program, printed in its format. The golden traces were recorded
+//! once from it and are frozen snapshots.
 
 use std::fmt::Write as _;
 use std::path::Path;
