@@ -80,12 +80,11 @@ panel.deep_sleep(&mut bus);
 
 ## Building and testing
 
-All tools come from the Nix dev shell (`flake.nix`); the C++ oracle runs in Docker.
+All tools come from the Nix dev shell (`flake.nix`).
 
 ```sh
 nix develop -c just check   # cargo fmt --check, clippy -D warnings, tests
 nix develop -c just test    # tests only
-just oracle                 # regenerate testdata/golden/epd from the C++ drivers (Docker)
 ```
 
 The crate depends on no other Paperust repository and builds on its own, without the sibling
@@ -98,7 +97,7 @@ The tests read no data from other repositories.
 CI (`.github/workflows/check.yaml`) runs `nix develop -c just check` on a checkout of this
 repository alone, without sibling checkouts.
 
-## Test data and oracles
+## Test data
 
 The goldens in `testdata/golden/epd` are bus traces of the C++ drivers of
 [PapyriX](https://github.com/bigbag/papyrix-reader), built on a PC. The tests run the same
@@ -114,10 +113,10 @@ commands, data, RESET, BUSY waits and their results, with a failure injected at 
 `tests/probe.rs` also decodes the bit-banged reads of `BitBang` against a simulated three-wire
 controller, and `tests/trace.rs` checks that frames and planes of the wrong size send nothing.
 
-The goldens are generated, never edited by hand. `just oracle` (command `epd-trace`) builds the
-programs in `tools/oracle` against a `papyrix-reader` checkout next to this repository, or the
-one in `PAPYRIX_CPP`, in a Linux container (`docker/oracle.Dockerfile`), and rewrites every
-trace.
+The traces are frozen: they were made once by a C++ oracle on the code of
+[PapyriX](https://github.com/bigbag/papyrix-reader) (its program is in the history of this
+repository) and are now the project's own snapshots, with no generator in the tree (architecture
+review, D2). A change that alters the output updates them on purpose.
 
 ## Paperust dependencies
 
@@ -130,7 +129,7 @@ Used by the firmware of [paperust](https://github.com/paperust/paperust)
 
 - [Architecture: repositories](https://paperust-site.paperust.workers.dev/developers/architecture/#repositories)
 - [Architecture: the reading pipeline](https://paperust-site.paperust.workers.dev/developers/architecture/#the-reading-pipeline)
-- [Verification: oracles](https://paperust-site.paperust.workers.dev/developers/verification/#oracles)
+- [Verification: snapshots](https://paperust-site.paperust.workers.dev/developers/verification/#snapshots)
 - [Supported devices](https://paperust-site.paperust.workers.dev/#supported-devices)
 
 ## License

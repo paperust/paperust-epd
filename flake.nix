@@ -1,5 +1,5 @@
 {
-  description = "paperust-epd: dev shell (build, tests; the C++ oracles run in Docker)";
+  description = "paperust-epd: dev shell (build, tests)";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
@@ -13,7 +13,6 @@
           packages = with pkgs; [
             cargo rustc clippy rustfmt rust-analyzer
             just
-            # The C++ oracles (`just oracle`) run in Docker; nothing else is needed on the host.
           ];
           RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
         };

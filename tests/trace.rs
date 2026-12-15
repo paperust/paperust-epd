@@ -1,7 +1,7 @@
-//! Differential test against the C++ driver.
+//! Bus traffic of the drivers against frozen traces.
 //!
-//! `tools/oracle/epd_trace.cpp` runs the same scenarios through `Uc8279X4ProDriver` and writes
-//! the bus traffic to `testdata/golden/epd/uc8279_x4pro.trace` (`just oracle epd-trace`).
+//! The traces in `testdata/golden/epd` were recorded once from the C++ drivers
+//! (`Uc8279X4ProDriver` and the others) running the same scenarios; they are snapshots now.
 
 use std::fmt::Write as _;
 
@@ -106,7 +106,7 @@ fn step(bus: &mut TraceBus, name: &str, result: bool) {
     writeln!(bus.out, "# {name} -> {}", u8::from(result)).unwrap();
 }
 
-/// The steps shared by both drivers; mirrors `steps` in `tools/oracle/epd_trace.cpp`.
+/// The steps shared by both drivers; follows `steps` of the C++ trace program.
 fn steps(driver: &mut impl Panel, bus: &mut TraceBus) {
     let (a, b, c, lsb, msb) = (frame(1), frame(2), frame(3), frame(4), frame(5));
     let result = driver.display(bus, &a, RefreshMode::Fast, false);
@@ -184,7 +184,7 @@ impl PlaneSource for Page<'_> {
     }
 }
 
-/// Mirrors `readerGrayScenario` in `tools/oracle/epd_trace.cpp`.
+/// Follows `readerGrayScenario` of the C++ trace program.
 fn scenario_reader_gray(out: &mut String, fail_at: u32) {
     writeln!(out, "## reader-gray fail_at={fail_at}").unwrap();
     let mut driver = Uc8279X4Pro::new();
@@ -257,7 +257,7 @@ fn x3_frame(seed: u32) -> Vec<u8> {
     (0..uc8279_x3::BUFFER_SIZE).map(|i| source[i % source.len()] ^ (i >> 8) as u8).collect()
 }
 
-/// Mirrors `scenarioX3` in `tools/oracle/epd_trace.cpp`.
+/// Follows `scenarioX3` of the C++ trace program.
 fn scenario_x3(out: &mut String, fail_at: u32) {
     writeln!(out, "## x3 fail_at={fail_at}").unwrap();
     let mut driver = Uc8279X3::new();
