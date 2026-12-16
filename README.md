@@ -149,7 +149,8 @@ review, D2). A change that alters the output updates them on purpose.
 None: the crate depends only on `embedded-hal` and `log`.
 
 Used by the firmware of [paperust](https://github.com/paperust/paperust)
-(`firmware/paperust-fw`) and by its `paperust-hal`, which re-exports `RefreshMode`.
+(`firmware/paperust-fw`), by its `paperust-runtime` and `paperust-sim`, which show its frames, and
+by its `paperust-hal`, which re-exports `RefreshMode`.
 
 ## Documentation
 
