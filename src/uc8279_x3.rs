@@ -8,8 +8,9 @@
 //! (0x13) holds the new frame, DTM1 (0x10) the previous one; a fast (DU) refresh drives only the
 //! difference, so the driver tracks whether the previous plane in the controller is valid.
 
+use crate::gray::{self, Steps, outcome};
 use crate::lut::{Lut, lut};
-use crate::{Bus, Panel, RefreshMode};
+use crate::{Bus, FrameRef, Panel, PanelError, RefreshMode};
 
 pub const WIDTH: usize = 792;
 pub const HEIGHT: usize = 528;
@@ -412,39 +413,58 @@ impl Uc8279X3 {
     }
 }
 
-/// The C++ driver's grayscale calls return nothing; here a plane that was not taken, or a
-/// grayscale refresh that did not happen, reads as `false`.
-///
-/// Unlike the X4 Pro driver, and as in C++, a power-off timeout after a grayscale refresh
-/// still reports success, and [`Panel::cleanup_grayscale`] marks the planes valid again even
-/// after a failed grayscale refresh, so the next fast frame is not forced to a full one.
 impl Panel for Uc8279X3 {
     fn supports_grayscale(&self) -> bool {
         true
     }
-    fn display(&mut self, bus: &mut impl Bus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> bool {
-        Uc8279X3::display(self, bus, frame, mode, turn_off)
+
+    fn show(
+        &mut self,
+        bus: &mut impl Bus,
+        frame: FrameRef<'_>,
+        mode: RefreshMode,
+        turn_off: bool,
+    ) -> Result<(), PanelError> {
+        gray::show(self, bus, frame, mode, turn_off)
     }
+
     fn request_resync(&mut self) {
         Uc8279X3::request_resync(self);
     }
-    fn copy_grayscale_lsb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> bool {
-        Uc8279X3::copy_grayscale_lsb(self, bus, plane);
-        self.lsb_valid
+
+    fn deep_sleep(&mut self, bus: &mut impl Bus) -> Result<(), PanelError> {
+        outcome(Uc8279X3::deep_sleep(self, bus), true)
     }
-    fn copy_grayscale_msb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> bool {
+}
+
+/// The C++ driver's grayscale calls return nothing; here a plane that was not taken, or a
+/// grayscale refresh that did not happen, is an error.
+///
+/// Unlike the X4 Pro driver, and as in C++, a power-off timeout after a grayscale refresh
+/// still reports success, and [`Uc8279X3::cleanup_grayscale`] marks the planes valid again
+/// even after a failed grayscale refresh, so the next fast frame is not forced to a full one.
+impl Steps for Uc8279X3 {
+    fn bw(&mut self, bus: &mut impl Bus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> Result<(), PanelError> {
+        outcome(self.display(bus, frame, mode, turn_off), frame.len() == BUFFER_SIZE)
+    }
+
+    fn gray_lsb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> Result<(), PanelError> {
+        self.copy_grayscale_lsb(bus, plane);
+        outcome(self.lsb_valid, plane.len() == BUFFER_SIZE)
+    }
+
+    fn gray_msb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> Result<(), PanelError> {
         let taken = plane.len() == BUFFER_SIZE && self.lsb_valid;
-        Uc8279X3::copy_grayscale_msb(self, bus, plane);
-        taken
+        self.copy_grayscale_msb(bus, plane);
+        outcome(taken, plane.len() == BUFFER_SIZE)
     }
-    fn display_gray(&mut self, bus: &mut impl Bus, turn_off: bool) -> bool {
-        Uc8279X3::display_gray(self, bus, turn_off)
+
+    fn refresh_gray(&mut self, bus: &mut impl Bus, turn_off: bool) -> Result<(), PanelError> {
+        outcome(self.display_gray(bus, turn_off), true)
     }
-    fn cleanup_grayscale(&mut self, bus: &mut impl Bus, bw_frame: &[u8]) -> bool {
-        Uc8279X3::cleanup_grayscale(self, bus, bw_frame);
-        bw_frame.len() == BUFFER_SIZE
-    }
-    fn deep_sleep(&mut self, bus: &mut impl Bus) -> bool {
-        Uc8279X3::deep_sleep(self, bus)
+
+    fn restore_bw(&mut self, bus: &mut impl Bus, bw_frame: &[u8]) -> Result<(), PanelError> {
+        self.cleanup_grayscale(bus, bw_frame);
+        outcome(bw_frame.len() == BUFFER_SIZE, bw_frame.len() == BUFFER_SIZE)
     }
 }
