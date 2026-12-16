@@ -400,3 +400,48 @@ fn x3_rejects_planes_of_wrong_size() {
     let shown = driver.show(&mut bus, FrameRef::Gray4 { planes: &mut page, pictures: false }, RefreshMode::Fast, false);
     assert_eq!(shown, Err(PanelError::FrameSize));
 }
+
+/// A page that records which planes the panel asked for.
+struct Recorded<'a> {
+    page: Page<'a>,
+    asked: Vec<Plane>,
+}
+
+impl PlaneSource for Recorded<'_> {
+    fn plane(&mut self, plane: Plane) -> &[u8] {
+        self.asked.push(plane);
+        self.page.plane(plane)
+    }
+}
+
+#[test]
+fn a_gray_frame_runs_every_step_and_reports_the_first_failure() {
+    let (bw, lsb, msb) = (frame(1), frame(2), frame(3));
+    let every_step = [Plane::Bw, Plane::GrayLsb, Plane::GrayMsb, Plane::Bw];
+
+    // The waits of the black-and-white refresh, so that the next one, of the low plane, fails.
+    let mut driver = Uc8279X4Pro::new();
+    let mut bus = TraceBus::new(0);
+    assert!(driver.begin(&mut bus, 0x68, true));
+    assert_eq!(driver.show(&mut bus, FrameRef::Mono(&bw), RefreshMode::Half, true), Ok(()));
+    let bw_waits = bus.waits;
+
+    let mut driver = Uc8279X4Pro::new();
+    let mut bus = TraceBus::new(bw_waits + 1);
+    assert!(driver.begin(&mut bus, 0x68, true));
+    let mut page = Recorded { page: Page { bw: &bw, blanked: &bw, lsb: &lsb, msb: &msb }, asked: Vec::new() };
+    let shown = driver.show(&mut bus, FrameRef::Gray4 { planes: &mut page, pictures: false }, RefreshMode::Half, true);
+    assert_eq!(shown, Err(PanelError::Busy));
+    assert_eq!(page.asked, every_step, "the steps after the failed one still run");
+    assert!(bus.waits > bw_waits + 1, "the restore of the frame still waits for the controller");
+
+    // A high plane of the wrong size, then a grayscale refresh that cannot run: the first error.
+    let mut driver = Uc8279X4Pro::new();
+    let mut bus = TraceBus::new(0);
+    assert!(driver.begin(&mut bus, 0x68, true));
+    let short = [0xFF; 100];
+    let mut page = Recorded { page: Page { bw: &bw, blanked: &bw, lsb: &lsb, msb: &short }, asked: Vec::new() };
+    let shown = driver.show(&mut bus, FrameRef::Gray4 { planes: &mut page, pictures: false }, RefreshMode::Half, true);
+    assert_eq!(shown, Err(PanelError::FrameSize));
+    assert_eq!(page.asked, every_step);
+}

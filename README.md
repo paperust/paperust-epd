@@ -19,17 +19,18 @@ the paperust repository) drives the panels with it; `paperust-hal` there re-expo
   the base of the next fast refresh, in that order, with the planes drawn on demand by a
   `gray::PlaneSource` into one frame buffer. A page with pictures (`pictures: true`) goes up in
   two fast refreshes, the first with the pictures blanked. A panel without grayscale waveforms
-  shows the black-and-white plane alone.
+  shows the black-and-white plane alone, in the refresh mode given.
 - `PanelError`: `FrameSize` (nothing was sent), `Busy` (BUSY did not assert or release in time,
-  or the bus failed), `NotStarted`, `OutOfMemory` and `Unsupported` (no driver for the
-  controller). After an error the driver forces a full refresh on the next frame. A grayscale
-  frame runs all its steps and reports the first failure.
+  or the bus failed), `NotStarted` (checked only by the UC8179 driver), `OutOfMemory` and
+  `Unsupported` (no driver for the controller). After `Busy` the driver no longer trusts the
+  previous frame in the controller, and its next refresh is a full one (a half one on SSD1677).
+  A grayscale frame runs all its steps and reports the first failure.
 - `AnyPanel`: any of the drivers below. `AnyPanel::for_x4pro` picks the UC8279 or UC8179 driver
   of an X4 Pro from the probe report (an SSD1677 there is `Unsupported`), `for_x3` takes the X3
   controller the caller chose, and `for_x4` is the SSD1677 of the X4. `begin` starts it, `timing`
   gives its SPI clock, RESET pulse and BUSY polarity (`BusTiming`), and `restore_baseline` takes
   the picture the panel still shows back as the base of a fast refresh after a reset (UC8279 on
-  X4 Pro and UC8253).
+  X4 Pro and UC8253; `can_restore_baseline` tells in advance).
 - Drivers, each with the steps of its C++ counterpart as methods (`display`,
   `copy_grayscale_lsb`, `copy_grayscale_msb`, `display_gray`, `cleanup_grayscale`, `deep_sleep`;
   `false` on failure), which the snapshot tests call one by one:
@@ -98,7 +99,7 @@ impl PlaneSource for Page {
 let mut page = Page { buffer: frame };
 let gray = FrameRef::Gray4 { planes: &mut page, pictures: false };
 if let Err(error) = panel.show(&mut bus, gray, RefreshMode::Fast, true) {
-    log::warn!("refresh failed: {error}"); // the next frame is a full refresh
+    log::warn!("refresh failed: {error}"); // after Busy, the next frame is a full refresh
 }
 panel.deep_sleep(&mut bus)?;
 ```
