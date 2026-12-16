@@ -7,7 +7,8 @@
 //! BUSY is high while the controller works: the bus needs [`crate::SpiPanelBus::with_busy_high`]
 //! with [`BUSY_TIMEOUT_MS`] and [`crate::SpiPanelBus::with_display_reset`] with a 2 ms pulse.
 
-use crate::{Bus, Panel, RefreshMode};
+use crate::gray::{self, Steps, outcome};
+use crate::{Bus, FrameRef, Panel, PanelError, RefreshMode};
 
 /// Longest wait for the controller, in milliseconds.
 pub const BUSY_TIMEOUT_MS: u32 = 10_000;
@@ -442,31 +443,43 @@ impl Panel for Ssd1677Driver {
         self.initialized
     }
 
-    fn display(&mut self, bus: &mut impl Bus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> bool {
-        Ssd1677Driver::display(self, bus, frame, mode, turn_off)
+    fn show(
+        &mut self,
+        bus: &mut impl Bus,
+        frame: FrameRef<'_>,
+        mode: RefreshMode,
+        turn_off: bool,
+    ) -> Result<(), PanelError> {
+        gray::show(self, bus, frame, mode, turn_off)
     }
 
     /// Nothing, as in C++: the baseline in RAM already decides between a fast and a half
     /// refresh.
     fn request_resync(&mut self) {}
 
-    fn copy_grayscale_lsb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> bool {
-        Ssd1677Driver::copy_grayscale_lsb(self, bus, plane)
+    fn deep_sleep(&mut self, bus: &mut impl Bus) -> Result<(), PanelError> {
+        outcome(Ssd1677Driver::deep_sleep(self, bus), true)
+    }
+}
+
+impl Steps for Ssd1677Driver {
+    fn bw(&mut self, bus: &mut impl Bus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> Result<(), PanelError> {
+        outcome(self.display(bus, frame, mode, turn_off), frame.len() >= self.frame_size())
     }
 
-    fn copy_grayscale_msb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> bool {
-        Ssd1677Driver::copy_grayscale_msb(self, bus, plane)
+    fn gray_lsb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> Result<(), PanelError> {
+        outcome(self.copy_grayscale_lsb(bus, plane), plane.len() >= self.frame_size())
     }
 
-    fn display_gray(&mut self, bus: &mut impl Bus, turn_off: bool) -> bool {
-        Ssd1677Driver::display_gray(self, bus, turn_off)
+    fn gray_msb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> Result<(), PanelError> {
+        outcome(self.copy_grayscale_msb(bus, plane), plane.len() >= self.frame_size())
     }
 
-    fn cleanup_grayscale(&mut self, bus: &mut impl Bus, bw_frame: &[u8]) -> bool {
-        Ssd1677Driver::cleanup_grayscale(self, bus, bw_frame)
+    fn refresh_gray(&mut self, bus: &mut impl Bus, turn_off: bool) -> Result<(), PanelError> {
+        outcome(self.display_gray(bus, turn_off), true)
     }
 
-    fn deep_sleep(&mut self, bus: &mut impl Bus) -> bool {
-        Ssd1677Driver::deep_sleep(self, bus)
+    fn restore_bw(&mut self, bus: &mut impl Bus, bw_frame: &[u8]) -> Result<(), PanelError> {
+        outcome(self.cleanup_grayscale(bus, bw_frame), bw_frame.len() >= self.frame_size())
     }
 }

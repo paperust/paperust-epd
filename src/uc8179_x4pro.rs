@@ -7,8 +7,9 @@
 //! Unlike the UC8279 variant, this panel takes the rows bottom-up, followed by white rows for
 //! the unused gate lines.
 
+use crate::gray::{self, Steps, outcome};
 use crate::lut::{Lut, lut};
-use crate::{Bus, Panel, RefreshMode};
+use crate::{Bus, FrameRef, Panel, PanelError, RefreshMode};
 
 pub const WIDTH: usize = 800;
 pub const HEIGHT: usize = 480;
@@ -64,7 +65,9 @@ const GRAY_PRE_BW: [Lut<LUT_SIZE>; 5] = [
     lut(0x24, [0x00, 0x06, 0x01, 0x06, 0x06, 0x01, 0x10, 0x02, 0x04, 0x00, 0x00, 0x01]),
 ];
 
-/// Driver state; see [`Panel`] for the meaning of the results.
+/// Driver state. The methods are the steps of the C++ driver: each returns `false` when the
+/// panel did not respond or the call is not valid in the current state, and the driver then
+/// forces a full refresh on the next frame. [`Panel::show`] makes them in the right order.
 pub struct Uc8179X4Pro {
     /// Copy of the last black-and-white frame, the base for grayscale planes.
     gray_base: Option<Box<[u8]>>,
@@ -201,12 +204,10 @@ impl Uc8179X4Pro {
     }
 }
 
-impl Panel for Uc8179X4Pro {
-    fn supports_grayscale(&self) -> bool {
-        true
-    }
-
-    fn display(&mut self, bus: &mut impl Bus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> bool {
+impl Uc8179X4Pro {
+    /// Shows a black-and-white frame of [`BUFFER_SIZE`] bytes. `turn_off` powers the panel
+    /// drivers down after the refresh.
+    pub fn display(&mut self, bus: &mut impl Bus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> bool {
         let Some(base) = self.gray_base.as_deref_mut() else { return false };
         if frame.len() != BUFFER_SIZE {
             return false;
@@ -267,11 +268,13 @@ impl Panel for Uc8179X4Pro {
         self.finish(bus, turn_off)
     }
 
-    fn request_resync(&mut self) {
+    /// Makes the next refresh a full one.
+    pub fn request_resync(&mut self) {
         self.need_full_clear = true;
     }
 
-    fn copy_grayscale_lsb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> bool {
+    /// Sends the least significant grayscale plane. Call after [`Uc8179X4Pro::display`].
+    pub fn copy_grayscale_lsb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> bool {
         if plane.len() != BUFFER_SIZE || !self.gray_base_valid {
             return false;
         }
@@ -293,7 +296,9 @@ impl Panel for Uc8179X4Pro {
         true
     }
 
-    fn copy_grayscale_msb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> bool {
+    /// Sends the most significant grayscale plane. Call after
+    /// [`Uc8179X4Pro::copy_grayscale_lsb`].
+    pub fn copy_grayscale_msb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> bool {
         if plane.len() != BUFFER_SIZE || !self.absolute_gray_planes || !self.lsb_valid {
             return false;
         }
@@ -316,7 +321,8 @@ impl Panel for Uc8179X4Pro {
         true
     }
 
-    fn display_gray(&mut self, bus: &mut impl Bus, turn_off: bool) -> bool {
+    /// Drives the grayscale planes sent before.
+    pub fn display_gray(&mut self, bus: &mut impl Bus, turn_off: bool) -> bool {
         if !self.lsb_valid || !self.msb_valid || !self.gray_base_valid {
             return false;
         }
@@ -353,7 +359,8 @@ impl Panel for Uc8179X4Pro {
         self.finish(bus, turn_off)
     }
 
-    fn cleanup_grayscale(&mut self, bus: &mut impl Bus, bw_frame: &[u8]) -> bool {
+    /// Restores the black-and-white previous plane after grayscale planes replaced it.
+    pub fn cleanup_grayscale(&mut self, bus: &mut impl Bus, bw_frame: &[u8]) -> bool {
         if bw_frame.len() != BUFFER_SIZE {
             self.invalidate();
             return false;
@@ -372,7 +379,9 @@ impl Panel for Uc8179X4Pro {
         true
     }
 
-    fn deep_sleep(&mut self, bus: &mut impl Bus) -> bool {
+    /// Powers the panel down and puts the controller into deep sleep. Only a reset
+    /// ([`Uc8179X4Pro::begin`]) wakes it.
+    pub fn deep_sleep(&mut self, bus: &mut impl Bus) -> bool {
         if self.screen_on {
             bus.command(CMD_POWER_OFF);
             if !bus.wait_busy("8179_power_down", true) {
@@ -386,6 +395,55 @@ impl Panel for Uc8179X4Pro {
         self.invalidate();
         self.redrive_after_gray = false;
         true
+    }
+}
+
+impl Panel for Uc8179X4Pro {
+    fn supports_grayscale(&self) -> bool {
+        true
+    }
+
+    fn show(
+        &mut self,
+        bus: &mut impl Bus,
+        frame: FrameRef<'_>,
+        mode: RefreshMode,
+        turn_off: bool,
+    ) -> Result<(), PanelError> {
+        gray::show(self, bus, frame, mode, turn_off)
+    }
+
+    fn request_resync(&mut self) {
+        Uc8179X4Pro::request_resync(self);
+    }
+
+    fn deep_sleep(&mut self, bus: &mut impl Bus) -> Result<(), PanelError> {
+        outcome(Uc8179X4Pro::deep_sleep(self, bus), true)
+    }
+}
+
+impl Steps for Uc8179X4Pro {
+    fn bw(&mut self, bus: &mut impl Bus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> Result<(), PanelError> {
+        if self.gray_base.is_none() {
+            return Err(PanelError::NotStarted);
+        }
+        outcome(self.display(bus, frame, mode, turn_off), frame.len() == BUFFER_SIZE)
+    }
+
+    fn gray_lsb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> Result<(), PanelError> {
+        outcome(self.copy_grayscale_lsb(bus, plane), plane.len() == BUFFER_SIZE)
+    }
+
+    fn gray_msb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> Result<(), PanelError> {
+        outcome(self.copy_grayscale_msb(bus, plane), plane.len() == BUFFER_SIZE)
+    }
+
+    fn refresh_gray(&mut self, bus: &mut impl Bus, turn_off: bool) -> Result<(), PanelError> {
+        outcome(self.display_gray(bus, turn_off), true)
+    }
+
+    fn restore_bw(&mut self, bus: &mut impl Bus, bw_frame: &[u8]) -> Result<(), PanelError> {
+        outcome(self.cleanup_grayscale(bus, bw_frame), bw_frame.len() == BUFFER_SIZE)
     }
 }
 

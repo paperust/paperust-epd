@@ -7,7 +7,8 @@
 //! BUSY is low while the controller works. The bus needs
 //! [`crate::SpiPanelBus::with_display_reset`] with a [`RESET_LOW_MS`] pulse.
 
-use crate::{Bus, Panel, RefreshMode};
+use crate::gray::{self, Steps, outcome};
+use crate::{Bus, FrameRef, Panel, PanelError, RefreshMode};
 
 /// Width of the RESET pulse, in milliseconds.
 pub const RESET_LOW_MS: u16 = 10;
@@ -547,31 +548,43 @@ impl Panel for Uc8253Driver {
         true
     }
 
-    fn display(&mut self, bus: &mut impl Bus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> bool {
-        Uc8253Driver::display(self, bus, frame, mode, turn_off)
+    fn show(
+        &mut self,
+        bus: &mut impl Bus,
+        frame: FrameRef<'_>,
+        mode: RefreshMode,
+        turn_off: bool,
+    ) -> Result<(), PanelError> {
+        gray::show(self, bus, frame, mode, turn_off)
     }
 
     fn request_resync(&mut self) {
         self.request_resync_with(0);
     }
 
-    fn copy_grayscale_lsb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> bool {
-        Uc8253Driver::copy_grayscale_lsb(self, bus, plane)
+    fn deep_sleep(&mut self, bus: &mut impl Bus) -> Result<(), PanelError> {
+        outcome(Uc8253Driver::deep_sleep(self, bus), true)
+    }
+}
+
+impl Steps for Uc8253Driver {
+    fn bw(&mut self, bus: &mut impl Bus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> Result<(), PanelError> {
+        outcome(self.display(bus, frame, mode, turn_off), frame.len() >= Self::FRAME_SIZE)
     }
 
-    fn copy_grayscale_msb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> bool {
-        Uc8253Driver::copy_grayscale_msb(self, bus, plane)
+    fn gray_lsb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> Result<(), PanelError> {
+        outcome(self.copy_grayscale_lsb(bus, plane), plane.len() >= Self::FRAME_SIZE)
     }
 
-    fn display_gray(&mut self, bus: &mut impl Bus, turn_off: bool) -> bool {
-        Uc8253Driver::display_gray(self, bus, turn_off)
+    fn gray_msb(&mut self, bus: &mut impl Bus, plane: &[u8]) -> Result<(), PanelError> {
+        outcome(self.copy_grayscale_msb(bus, plane), plane.len() >= Self::FRAME_SIZE)
     }
 
-    fn cleanup_grayscale(&mut self, bus: &mut impl Bus, bw_frame: &[u8]) -> bool {
-        Uc8253Driver::cleanup_grayscale(self, bus, bw_frame)
+    fn refresh_gray(&mut self, bus: &mut impl Bus, turn_off: bool) -> Result<(), PanelError> {
+        outcome(self.display_gray(bus, turn_off), true)
     }
 
-    fn deep_sleep(&mut self, bus: &mut impl Bus) -> bool {
-        Uc8253Driver::deep_sleep(self, bus)
+    fn restore_bw(&mut self, bus: &mut impl Bus, bw_frame: &[u8]) -> Result<(), PanelError> {
+        outcome(self.cleanup_grayscale(bus, bw_frame), bw_frame.len() >= Self::FRAME_SIZE)
     }
 }

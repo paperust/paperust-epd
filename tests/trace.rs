@@ -5,11 +5,11 @@
 
 use std::fmt::Write as _;
 
-use paperust_epd::gray::{GrayStart, Plane, PlaneSource, show_gray_frame};
+use paperust_epd::gray::{Plane, PlaneSource};
 use paperust_epd::uc8179_x4pro::Uc8179X4Pro;
 use paperust_epd::uc8279_x3::{self, Uc8279X3};
 use paperust_epd::uc8279_x4pro::{BUFFER_SIZE, Uc8279X4Pro};
-use paperust_epd::{Bus, Panel, RefreshMode};
+use paperust_epd::{Bus, FrameRef, Panel, PanelError, RefreshMode};
 
 struct TraceBus {
     out: String,
@@ -106,8 +106,51 @@ fn step(bus: &mut TraceBus, name: &str, result: bool) {
     writeln!(bus.out, "# {name} -> {}", u8::from(result)).unwrap();
 }
 
+/// The step methods of the X4 Pro drivers, which the C++ trace program calls one by one, out of
+/// order too.
+trait Steps {
+    fn display(&mut self, bus: &mut TraceBus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> bool;
+    fn request_resync(&mut self);
+    fn copy_grayscale_lsb(&mut self, bus: &mut TraceBus, plane: &[u8]) -> bool;
+    fn copy_grayscale_msb(&mut self, bus: &mut TraceBus, plane: &[u8]) -> bool;
+    fn display_gray(&mut self, bus: &mut TraceBus, turn_off: bool) -> bool;
+    fn cleanup_grayscale(&mut self, bus: &mut TraceBus, bw_frame: &[u8]) -> bool;
+    fn deep_sleep(&mut self, bus: &mut TraceBus) -> bool;
+}
+
+macro_rules! steps {
+    ($driver:ty) => {
+        impl Steps for $driver {
+            fn display(&mut self, bus: &mut TraceBus, frame: &[u8], mode: RefreshMode, turn_off: bool) -> bool {
+                <$driver>::display(self, bus, frame, mode, turn_off)
+            }
+            fn request_resync(&mut self) {
+                <$driver>::request_resync(self)
+            }
+            fn copy_grayscale_lsb(&mut self, bus: &mut TraceBus, plane: &[u8]) -> bool {
+                <$driver>::copy_grayscale_lsb(self, bus, plane)
+            }
+            fn copy_grayscale_msb(&mut self, bus: &mut TraceBus, plane: &[u8]) -> bool {
+                <$driver>::copy_grayscale_msb(self, bus, plane)
+            }
+            fn display_gray(&mut self, bus: &mut TraceBus, turn_off: bool) -> bool {
+                <$driver>::display_gray(self, bus, turn_off)
+            }
+            fn cleanup_grayscale(&mut self, bus: &mut TraceBus, bw_frame: &[u8]) -> bool {
+                <$driver>::cleanup_grayscale(self, bus, bw_frame)
+            }
+            fn deep_sleep(&mut self, bus: &mut TraceBus) -> bool {
+                <$driver>::deep_sleep(self, bus)
+            }
+        }
+    };
+}
+
+steps!(Uc8279X4Pro);
+steps!(Uc8179X4Pro);
+
 /// The steps shared by both drivers; follows `steps` of the C++ trace program.
-fn steps(driver: &mut impl Panel, bus: &mut TraceBus) {
+fn steps(driver: &mut impl Steps, bus: &mut TraceBus) {
     let (a, b, c, lsb, msb) = (frame(1), frame(2), frame(3), frame(4), frame(5));
     let result = driver.display(bus, &a, RefreshMode::Fast, false);
     step(bus, "display a fast (first)", result);
@@ -194,16 +237,20 @@ fn scenario_reader_gray(out: &mut String, fail_at: u32) {
     let (page1, page2, blanked, lsb, msb) = (frame(6), frame(7), frame(8), frame(9), frame(10));
     let mut first = Page { bw: &page1, blanked: &blanked, lsb: &lsb, msb: &msb };
     let mut second = Page { bw: &page2, blanked: &blanked, lsb: &msb, msb: &lsb };
-    let result = show_gray_frame(&mut driver, &mut bus, &mut first, GrayStart::Refresh(RefreshMode::Half), true);
+    fn gray<'a>(planes: &'a mut Page<'_>, pictures: bool) -> FrameRef<'a> {
+        FrameRef::Gray4 { planes, pictures }
+    }
+    let result = driver.show(&mut bus, gray(&mut first, false), RefreshMode::Half, true).is_ok();
     step(&mut bus, "text page half", result);
-    let result = show_gray_frame(&mut driver, &mut bus, &mut second, GrayStart::Refresh(RefreshMode::Fast), true);
+    let result = driver.show(&mut bus, gray(&mut second, false), RefreshMode::Fast, true).is_ok();
     step(&mut bus, "text page fast", result);
-    let result = show_gray_frame(&mut driver, &mut bus, &mut first, GrayStart::PicturesInTwoSteps, true);
+    // The mode is not used for a page with pictures.
+    let result = driver.show(&mut bus, gray(&mut first, true), RefreshMode::Full, true).is_ok();
     step(&mut bus, "picture page", result);
     let mut second = Page { bw: &page2, blanked: &blanked, lsb: &lsb, msb: &msb };
-    let result = show_gray_frame(&mut driver, &mut bus, &mut second, GrayStart::Refresh(RefreshMode::Fast), false);
+    let result = driver.show(&mut bus, gray(&mut second, false), RefreshMode::Fast, false).is_ok();
     step(&mut bus, "text page fast, panel on", result);
-    let result = driver.display(&mut bus, &page1, RefreshMode::Fast, true);
+    let result = driver.show(&mut bus, FrameRef::Mono(&page1), RefreshMode::Fast, true).is_ok();
     step(&mut bus, "plain page fast", result);
     out.push_str(&bus.out);
 }
@@ -341,15 +388,15 @@ fn x3_rejects_planes_of_wrong_size() {
     driver.begin(&mut bus);
     let before = bus.out.len();
     let short = [0xFF; 100];
-    assert!(!Panel::display(&mut driver, &mut bus, &short, RefreshMode::Full, false));
-    assert!(!Panel::copy_grayscale_lsb(&mut driver, &mut bus, &short));
-    assert!(!Panel::copy_grayscale_msb(&mut driver, &mut bus, &short));
-    assert!(!Panel::display_gray(&mut driver, &mut bus, false));
-    assert!(!Panel::cleanup_grayscale(&mut driver, &mut bus, &short));
+    let shown = driver.show(&mut bus, FrameRef::Mono(&short), RefreshMode::Full, false);
+    assert_eq!(shown, Err(PanelError::FrameSize));
+    let mut page = Page { bw: &short, blanked: &short, lsb: &short, msb: &short };
+    let shown = driver.show(&mut bus, FrameRef::Gray4 { planes: &mut page, pictures: false }, RefreshMode::Fast, false);
+    assert_eq!(shown, Err(PanelError::FrameSize));
     assert_eq!(bus.out.len(), before, "nothing is sent for a rejected plane");
-    // A good low plane, then a bad high one: not taken, although an earlier one was.
+    // Good planes but a bad high one: the frame fails for it.
     let plane = x3_frame(1);
-    assert!(Panel::copy_grayscale_lsb(&mut driver, &mut bus, &plane));
-    assert!(Panel::copy_grayscale_msb(&mut driver, &mut bus, &plane));
-    assert!(!Panel::copy_grayscale_msb(&mut driver, &mut bus, &short));
+    let mut page = Page { bw: &plane, blanked: &plane, lsb: &plane, msb: &short };
+    let shown = driver.show(&mut bus, FrameRef::Gray4 { planes: &mut page, pictures: false }, RefreshMode::Fast, false);
+    assert_eq!(shown, Err(PanelError::FrameSize));
 }
