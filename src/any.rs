@@ -101,6 +101,12 @@ impl AnyPanel {
         }
     }
 
+    /// Whether [`AnyPanel::restore_baseline`] can take the picture on the panel back: UC8279 on
+    /// X4 Pro and UC8253. Draw that picture only then.
+    pub fn can_restore_baseline(&self) -> bool {
+        matches!(self, Self::Uc8279X4Pro(_) | Self::Uc8253X3(_))
+    }
+
     /// After a reset, takes `frame`, the picture the panel still shows, back as the base of a
     /// differential refresh, without a refresh (`restoreMonochromeBaseline`). True if the next
     /// refresh may be fast. Only UC8279 on X4 Pro and UC8253 can; the others need a full refresh,

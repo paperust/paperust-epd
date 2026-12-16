@@ -37,18 +37,20 @@ pub enum RefreshMode {
     Fast,
 }
 
-/// Why a panel operation failed. After any of them the driver forces a full refresh on the
-/// next frame.
+/// Why a panel operation failed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum PanelError {
     /// A frame or plane is not the size the controller takes; nothing of it was sent.
     FrameSize,
     /// The controller did not finish an operation: BUSY did not assert or did not release in
-    /// time, or the bus failed while it was awaited ([`SpiPanelBus::faulted`]). After a failed
-    /// step of a grayscale frame, the steps that depend on it fail too and report this.
+    /// time, or the bus failed while it was awaited ([`SpiPanelBus::faulted`]). The driver no
+    /// longer trusts the previous frame in the controller, so its next refresh does not compare
+    /// with it: a full refresh, or a half one on SSD1677. After a failed step of a grayscale
+    /// frame, the steps that depend on it fail too and report this.
     Busy,
-    /// The driver was not started with `begin`, or its start failed.
+    /// The driver may not have been started with `begin`, or its start failed. Only the UC8179
+    /// driver checks this; the others send the commands anyway.
     NotStarted,
     /// The driver could not allocate its copy of the frame.
     OutOfMemory,
@@ -78,12 +80,13 @@ pub enum FrameRef<'a> {
     /// panel needs each plane ([`gray::Plane`]). The panel shows the black-and-white frame,
     /// then the two grayscale planes on top of it, then keeps the black-and-white frame as the
     /// base of the next differential refresh. A panel without grayscale waveforms shows the
-    /// black-and-white plane alone.
+    /// black-and-white plane alone, in the refresh mode given to [`Panel::show`].
     Gray4 {
         planes: &'a mut dyn PlaneSource,
         /// The page has pictures: its black-and-white frame goes up in two fast refreshes, the
-        /// first with the pictures blanked, and the refresh mode is not used. A half refresh
-        /// would set the particles too firmly for the grayscale waveform to adjust.
+        /// first with the pictures blanked, and the refresh mode is not used, except by a panel
+        /// without grayscale waveforms, which shows the black-and-white plane in it. A half
+        /// refresh would set the particles too firmly for the grayscale waveform to adjust.
         pictures: bool,
     },
 }
